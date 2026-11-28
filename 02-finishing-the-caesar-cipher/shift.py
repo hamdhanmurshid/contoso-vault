@@ -1,4 +1,3 @@
-
 # output: "print"
 # input: "input" (default: string)
 
@@ -7,6 +6,7 @@ key: int = int(input("Key: "))
 
 ciphertext: str = ""
 
+#Encryt
 for letter in message:
     if letter >= "A" and letter <= "Z":
         ciphertext_letter: int = ord(letter) + key
@@ -31,6 +31,7 @@ print("Ciphertext: " + ciphertext)
 
 plaintext: str = ""
 
+#Decrypt
 for letter in ciphertext:
     if letter >= "A" and letter <= "Z":
         plaintext_letter: int = ord(letter) - key
@@ -53,4 +54,5 @@ for letter in ciphertext:
 
 print("Plaintext: " + plaintext)
 
+#checks
 assert plaintext == message
