@@ -1,5 +1,10 @@
 from caesar import decrypt, encrypt
 
+MIN_KEY: int = 1
+MAX_KEY: int = 25
+MAX_ATTEMPTS: int = 3
+CHECK_PHRASE: str = "CONTOSO-VAULT"
+
 
 def create_document(
     documents: list[dict],
@@ -11,11 +16,23 @@ def create_document(
         "id": len(documents) + 1,
         "title": title,
         "body": encrypt(body, key),
-        "check": encrypt("CONTOSO-VAULT", key),
+        "check": encrypt(CHECK_PHRASE, key),
     }
     documents.append(document)
 
     return document
+
+
+def check_key(document: dict, key: int) -> bool:
+    decrypted_check: str = decrypt(document["check"], key)
+    return decrypted_check == CHECK_PHRASE
+
+
+def find_document(documents: list[dict], number: int) -> dict | None:
+    for document in documents:
+        if document["id"] == number:
+            return document
+    return None
 
 
 if __name__ == "__main__":
@@ -32,6 +49,9 @@ if __name__ == "__main__":
             title: str = input("Title: ")
             body: str = input("Body: ")
             key: int = int(input("Key: "))
+            while key < MIN_KEY or key > MAX_KEY:
+                print("Key must be from 1 to 25.")
+                key = int(input("Key: "))
             document: dict = create_document(documents, title, body, key)
             number: int = document["id"]
             print(f"Saved document {number}.")
@@ -43,6 +63,25 @@ if __name__ == "__main__":
                     number = document["id"]
                     title = document["title"]
                     print(f"{number}. {title}")
+        elif choice == "3":
+            number = int(input("ID: "))
+            found: dict | None = find_document(documents, number)
+            if found is None:
+                print("No such document.")
+            else:
+                attempt: int = 0
+                unlocked: bool = False
+                while attempt < MAX_ATTEMPTS:
+                    key = int(input("Key: "))
+                    if check_key(found, key):
+                        plaintext: str = decrypt(found["body"], key)
+                        print(f"Body: {plaintext}")
+                        unlocked = True
+                        break
+                    print("Wrong key.")
+                    attempt += 1
+                if not unlocked:
+                    print("Too many attempts.")
         elif choice == "4":
             print("Goodbye.")
             break
